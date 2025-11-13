@@ -1,0 +1,7 @@
+<?jelly escape-by-default='true'?>
+<div>
+  <p>AI Console Analyzer plugin analyzes Jenkins build console logs using LLM APIs (OpenAI, Claude, Gemini).</p>
+  <p>Configure the plugin in <a href="configure">Manage Jenkins → Configure System</a>.</p>
+</div>
+
+

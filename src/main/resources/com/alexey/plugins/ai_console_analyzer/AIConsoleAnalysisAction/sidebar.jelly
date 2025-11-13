@@ -1,0 +1,32 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout" xmlns:f="/lib/form">
+  <l:side-panel>
+    <j:set var="analysisAction" value="${it.getAction(com.alexey.plugins.ai_console_analyzer.AIConsoleAnalysisAction.class)}"/>
+    <j:if test="${analysisAction != null}">
+      <div class="pane-header">AI Console Analyzer</div>
+      <div class="pane-content">
+        <j:if test="${analysisAction.canAnalyze()}">
+          <j:if test="${!analysisAction.hasAnalysis()}">
+            <form method="post" action="${analysisAction.urlName}/analyze">
+              <f:submit value="Analyze Console with AI" class="btn btn-primary" style="width: 100%;"/>
+            </form>
+          </j:if>
+          <j:if test="${analysisAction.hasAnalysis()}">
+            <div style="margin-bottom: 10px;">
+              <a href="${analysisAction.run.url}ai-analysis/" class="btn btn-primary" style="width: 100%; display: block; text-align: center;">
+                View AI Analysis Results
+              </a>
+            </div>
+            <form method="post" action="${analysisAction.urlName}/analyze">
+              <f:submit value="Re-analyze" class="btn btn-secondary" style="width: 100%;"/>
+            </form>
+          </j:if>
+        </j:if>
+        <j:if test="${!analysisAction.canAnalyze()}">
+          <p style="color: #666; font-size: 12px;">Wait for build to complete</p>
+        </j:if>
+      </div>
+    </j:if>
+  </l:side-panel>
+</j:jelly>
+

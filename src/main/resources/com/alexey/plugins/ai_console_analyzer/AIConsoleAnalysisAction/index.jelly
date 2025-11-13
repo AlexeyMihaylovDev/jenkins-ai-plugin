@@ -1,0 +1,267 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout" xmlns:f="/lib/form">
+  <l:layout title="${it.displayName} - ${it.run.fullDisplayName}" norefresh="true">
+    <st:adjunct includes="org.kohsuke.stapler.framework.prototype.prototype"/>
+    <l:main-panel>
+      <h1>
+        <l:icon class="icon-sm icon-blue" plugin="ai-console-analyzer" />
+        AI Console Analyzer
+      </h1>
+      
+      <div id="analysis-container">
+        <j:if test="${it.canAnalyze()}">
+          <j:if test="${!it.hasAnalysis()}">
+            <div class="alert alert-info" style="padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+              <h3 style="margin-top: 0;">
+                <l:icon class="icon-sm icon-blue" plugin="ai-console-analyzer" />
+                Ready to Analyze
+              </h3>
+              <p>Click the button below to analyze the console output using AI. The analysis will help identify errors, causes, and provide suggestions for fixing issues.</p>
+              
+              <div id="analyze-button-container" style="margin-top: 20px;">
+                <button id="analyze-btn" class="jenkins-button jenkins-button--primary" style="padding: 12px 24px; font-size: 16px;">
+                  <l:icon class="icon-sm icon-blue" plugin="ai-console-analyzer" />
+                  Analyze Console Output
+                </button>
+              </div>
+              
+              <div id="loading-container" style="display: none; margin-top: 20px;">
+                <div style="text-align: center; padding: 30px;">
+                  <div class="spinner" style="border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto 20px;"></div>
+                  <h3 style="color: #3498db; margin: 0;">Analyzing Console Output...</h3>
+                  <p style="color: #666; margin-top: 10px;">This may take a few moments. Please wait.</p>
+                </div>
+              </div>
+              
+              <div id="result-container" style="display: none; margin-top: 20px;"></div>
+            </div>
+          </j:if>
+          
+          <j:if test="${it.hasAnalysis()}">
+            <div class="alert alert-success" style="padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+              <h3 style="margin-top: 0; color: #28a745;">
+                <l:icon class="icon-sm icon-green" plugin="ai-console-analyzer" />
+                Analysis Completed!
+              </h3>
+              <p>Analysis has been completed. View the detailed results below or re-analyze if needed.</p>
+              <div style="margin-top: 15px;">
+                <a href="${it.run.url}ai-analysis/" class="jenkins-button jenkins-button--primary" style="margin-right: 10px;">
+                  View Detailed Analysis Results
+                </a>
+                <button id="reanalyze-btn" class="jenkins-button jenkins-button--secondary">
+                  Re-analyze Console Output
+                </button>
+              </div>
+            </div>
+          </j:if>
+        </j:if>
+        
+        <j:if test="${!it.canAnalyze()}">
+          <div class="alert alert-warning" style="padding: 20px; border-radius: 8px;">
+            <h3 style="margin-top: 0;">
+              <l:icon class="icon-sm icon-yellow" />
+              Build Still Running
+            </h3>
+            <p><strong>Please wait for the build to complete</strong> before analyzing the console output.</p>
+          </div>
+        </j:if>
+      </div>
+      
+      <hr style="margin: 30px 0;"/>
+      <p>
+        <a href="${it.run.url}" class="jenkins-button jenkins-button--secondary">← Back to Build</a>
+        <a href="${it.run.url}console" class="jenkins-button jenkins-button--secondary" style="margin-left: 10px;">View Console Output</a>
+      </p>
+    </l:main-panel>
+  </l:layout>
+  
+  <style>
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #3498db;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+    }
+    
+    #result-container {
+      margin-top: 20px;
+      padding: 20px;
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      border-left: 4px solid #28a745;
+    }
+    
+    .result-section {
+      margin-bottom: 20px;
+    }
+    
+    .result-section h4 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+    
+    .result-section ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    
+    .result-section li {
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+  </style>
+  
+  <script>
+    (function() {
+      var analyzeBtn = document.getElementById('analyze-btn');
+      var reanalyzeBtn = document.getElementById('reanalyze-btn');
+      var loadingContainer = document.getElementById('loading-container');
+      var resultContainer = document.getElementById('result-container');
+      var buttonContainer = document.getElementById('analyze-button-container');
+      
+      function showLoading() {
+        if (buttonContainer) buttonContainer.style.display = 'none';
+        if (loadingContainer) loadingContainer.style.display = 'block';
+      }
+      
+      function hideLoading() {
+        if (loadingContainer) loadingContainer.style.display = 'none';
+      }
+      
+      function showResult(success, message, redirect) {
+        hideLoading();
+        if (resultContainer) {
+          resultContainer.style.display = 'block';
+          if (success) {
+            resultContainer.innerHTML = '<div class="alert alert-success"><h4>✓ Analysis Completed Successfully!</h4><p>' + 
+              message + '</p>' + 
+              (redirect ? '<p><a href="' + redirect + '" class="jenkins-button jenkins-button--primary">View Detailed Results →</a></p>' : '') +
+              '</div>';
+            // Автоматически перенаправляем через 2 секунды
+            if (redirect) {
+              setTimeout(function() {
+                window.location.href = redirect;
+              }, 2000);
+            }
+          } else {
+            resultContainer.innerHTML = '<div class="alert alert-error"><h4>✗ Analysis Failed</h4><p>' + message + '</p></div>';
+            if (buttonContainer) buttonContainer.style.display = 'block';
+          }
+        }
+      }
+      
+      function analyze() {
+        showLoading();
+        
+        // Получаем CSRF crumb
+        var crumb = document.querySelector('input[name="Jenkins-Crumb"]');
+        var crumbValue = crumb ? crumb.value : '';
+        
+        // Используем Stapler для AJAX запроса
+        var url = '${it.urlName}/analyzeAjax';
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = url;
+        
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'json';
+        input.value = '{}';
+        form.appendChild(input);
+        
+        // Добавляем CSRF crumb
+        if (crumbValue) {
+          var crumbInput = document.createElement('input');
+          crumbInput.type = 'hidden';
+          crumbInput.name = 'Jenkins-Crumb';
+          crumbInput.value = crumbValue;
+          form.appendChild(crumbInput);
+        }
+        
+        // Создаем временный iframe для отправки формы
+        var iframe = document.createElement('iframe');
+        iframe.name = 'ajax-iframe-' + Date.now();
+        iframe.style.display = 'none';
+        document.body.appendChild(iframe);
+        
+        form.target = iframe.name;
+        document.body.appendChild(form);
+        
+        // Обработка ответа
+        iframe.onload = function() {
+          try {
+            var iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+            var text = iframeDoc.body.innerText || iframeDoc.body.textContent || '';
+            
+            var result = JSON.parse(text);
+            showResult(result.success, result.message, result.redirect);
+          } catch (e) {
+            // Попробуем получить текст напрямую
+            try {
+              var iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+              var text = iframeDoc.body ? (iframeDoc.body.innerText || iframeDoc.body.textContent) : '';
+              if (text) {
+                var result = JSON.parse(text);
+                showResult(result.success, result.message, result.redirect);
+              } else {
+                // Используем fetch как fallback
+                fetch(url, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                  },
+                  body: 'json=' + encodeURIComponent('{}')
+                })
+                .then(function(response) { return response.text(); })
+                .then(function(text) {
+                  try {
+                    var result = JSON.parse(text);
+                    showResult(result.success, result.message, result.redirect);
+                  } catch (e2) {
+                    showResult(false, 'Failed to parse response');
+                  }
+                })
+                .catch(function(error) {
+                  showResult(false, 'Error: ' + error.message);
+                });
+              }
+            } catch (e2) {
+              showResult(false, 'Error processing response');
+            }
+          }
+          
+          // Удаляем временные элементы
+          setTimeout(function() {
+            document.body.removeChild(form);
+            document.body.removeChild(iframe);
+          }, 100);
+        };
+        
+        form.submit();
+      }
+      
+      if (analyzeBtn) {
+        analyzeBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          analyze();
+        });
+      }
+      
+      if (reanalyzeBtn) {
+        reanalyzeBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          if (resultContainer) resultContainer.style.display = 'none';
+          analyze();
+        });
+      }
+    })();
+  </script>
+</j:jelly>

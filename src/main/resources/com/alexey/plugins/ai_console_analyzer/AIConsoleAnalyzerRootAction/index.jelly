@@ -1,0 +1,88 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout" xmlns:f="/lib/form">
+  <l:layout title="${it.displayName}" norefresh="false">
+    <l:main-panel>
+      <h1>AI Console Analyzer Settings</h1>
+      
+      <j:set var="config" value="${it.configuration}"/>
+      
+      <j:if test="${config == null}">
+        <div class="alert alert-error">
+          <strong>Error:</strong> Configuration not found. Please check Jenkins logs for errors.
+        </div>
+      </j:if>
+      
+      <j:if test="${config != null}">
+      <form method="post" action="configure" name="config">
+        <f:section title="AI Console Analyzer Configuration">
+          <f:entry title="Enable AI Analysis" description="Enable automatic analysis of build console logs using LLM">
+            <f:checkbox name="enabled" checked="${config.enabled}" />
+          </f:entry>
+          
+          <f:entry title="Provider" description="Select LLM provider (openai, claude, gemini)">
+            <f:select name="provider" value="${config.provider}">
+              <j:if test="${config.provider == 'openai'}">
+                <f:option value="openai" selected="true">OpenAI</f:option>
+              </j:if>
+              <j:if test="${config.provider != 'openai'}">
+                <f:option value="openai">OpenAI</f:option>
+              </j:if>
+              <j:if test="${config.provider == 'claude'}">
+                <f:option value="claude" selected="true">Claude (Anthropic)</f:option>
+              </j:if>
+              <j:if test="${config.provider != 'claude'}">
+                <f:option value="claude">Claude (Anthropic)</f:option>
+              </j:if>
+              <j:if test="${config.provider == 'gemini'}">
+                <f:option value="gemini" selected="true">Gemini (Google)</f:option>
+              </j:if>
+              <j:if test="${config.provider != 'gemini'}">
+                <f:option value="gemini">Gemini (Google)</f:option>
+              </j:if>
+            </f:select>
+          </f:entry>
+          
+          <f:entry title="API Key" description="API key for the selected provider">
+            <f:password name="apiKey" value="${config.apiKey}" />
+            <div style="margin-top: 5px; font-size: 11px; color: #666;">
+              <ul>
+                <li><strong>OpenAI:</strong> Get your API key from <a href="https://platform.openai.com/api-keys" target="_blank">https://platform.openai.com/api-keys</a></li>
+                <li><strong>Claude:</strong> Get your API key from <a href="https://console.anthropic.com/" target="_blank">https://console.anthropic.com/</a></li>
+                <li><strong>Gemini:</strong> Get your API key from <a href="https://makersuite.google.com/app/apikey" target="_blank">https://makersuite.google.com/app/apikey</a></li>
+              </ul>
+            </div>
+          </f:entry>
+          
+          <f:entry title="Model" description="Model name (leave empty for default: gpt-4o-mini, claude-3-sonnet-20240229, gemini-pro)">
+            <f:textbox name="model" value="${config.model}" />
+          </f:entry>
+          
+          <f:entry title="Note">
+            <div style="padding: 10px; background-color: #f0f0f0; border-radius: 5px;">
+              <p><strong>Important:</strong></p>
+              <ul>
+                <li>Console logs are truncated to 6000 characters before sending to LLM</li>
+                <li>Ensure your API key has sufficient credits/quota</li>
+                <li>Analysis is performed automatically after each build completes</li>
+                <li>Results are saved in <code>ai_analysis.json</code> in the build directory</li>
+              </ul>
+            </div>
+          </f:entry>
+        </f:section>
+        
+        <f:bottomButtonBar>
+          <f:submit value="Save" />
+          <f:apply />
+        </f:bottomButtonBar>
+      </form>
+      </j:if>
+      
+      <hr/>
+      <p>
+        <a href="${rootURL}/">Back to Dashboard</a> | 
+        <a href="${rootURL}/manage/configure">Configure System</a>
+      </p>
+    </l:main-panel>
+  </l:layout>
+</j:jelly>
+

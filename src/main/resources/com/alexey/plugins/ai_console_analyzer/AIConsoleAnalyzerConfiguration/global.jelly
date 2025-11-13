@@ -1,0 +1,50 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form">
+  <f:section title="AI Console Analyzer">
+    <f:entry title="Enable AI Analysis" description="Enable automatic analysis of build console logs using LLM">
+      <f:checkbox name="enabled" checked="${instance.enabled}" />
+    </f:entry>
+    
+    <f:entry title="Provider" description="Select LLM provider">
+      <f:select name="provider" value="${instance.provider}">
+        <f:option value="openai" selected="${instance.provider == 'openai'}">OpenAI</f:option>
+        <f:option value="anthropic" selected="${instance.provider == 'anthropic'}">Anthropic (Claude)</f:option>
+        <f:option value="claude" selected="${instance.provider == 'claude'}">Claude (Anthropic) - Legacy</f:option>
+        <f:option value="gemini" selected="${instance.provider == 'gemini'}">Gemini (Google)</f:option>
+        <f:option value="ollama" selected="${instance.provider == 'ollama'}">Ollama (Local)</f:option>
+      </f:select>
+    </f:entry>
+    
+    <f:entry title="API Key" description="API key for the selected provider (not required for Ollama)">
+      <f:password name="apiKey" value="${instance.apiKey}" />
+      <div style="margin-top: 5px; font-size: 11px; color: #666;">
+        <ul>
+          <li><strong>OpenAI:</strong> Get your API key from <a href="https://platform.openai.com/api-keys" target="_blank">https://platform.openai.com/api-keys</a></li>
+          <li><strong>Anthropic:</strong> Get your API key from <a href="https://console.anthropic.com/" target="_blank">https://console.anthropic.com/</a></li>
+          <li><strong>Gemini:</strong> Get your API key from <a href="https://makersuite.google.com/app/apikey" target="_blank">https://makersuite.google.com/app/apikey</a></li>
+          <li><strong>Ollama:</strong> No API key required (runs locally on http://localhost:11434)</li>
+        </ul>
+      </div>
+    </f:entry>
+    
+    <f:entry title="Model" description="Model name (leave empty for default)">
+      <f:textbox name="model" value="${instance.model}" />
+      <div style="margin-top: 5px; font-size: 11px; color: #666;">
+        <p>Defaults: OpenAI (gpt-4o-mini), Anthropic (claude-3-sonnet-20240229), Gemini (gemini-pro), Ollama (llama2)</p>
+      </div>
+    </f:entry>
+    
+    <f:entry title="Note">
+      <div style="padding: 10px; background-color: #f0f0f0; border-radius: 5px;">
+        <p><strong>Important:</strong></p>
+        <ul>
+          <li>Console logs are truncated to 6000 characters before sending to LLM</li>
+          <li>Ensure your API key has sufficient credits/quota</li>
+          <li>Analysis is performed automatically after each build completes</li>
+          <li>Results are saved in <code>ai_analysis.json</code> in the build directory</li>
+        </ul>
+      </div>
+    </f:entry>
+  </f:section>
+</j:jelly>
+
