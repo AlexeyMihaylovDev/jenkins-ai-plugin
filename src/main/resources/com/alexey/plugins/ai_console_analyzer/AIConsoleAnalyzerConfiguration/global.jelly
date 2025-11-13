@@ -7,11 +7,11 @@
     
     <f:entry title="Provider" description="Select LLM provider">
       <f:select name="provider" value="${instance.provider}">
-        <f:option value="openai" selected="${instance.provider == 'openai'}">OpenAI</f:option>
-        <f:option value="anthropic" selected="${instance.provider == 'anthropic'}">Anthropic (Claude)</f:option>
-        <f:option value="claude" selected="${instance.provider == 'claude'}">Claude (Anthropic) - Legacy</f:option>
-        <f:option value="gemini" selected="${instance.provider == 'gemini'}">Gemini (Google)</f:option>
-        <f:option value="ollama" selected="${instance.provider == 'ollama'}">Ollama (Local)</f:option>
+        <f:option value="openai">OpenAI</f:option>
+        <f:option value="anthropic">Anthropic (Claude)</f:option>
+        <f:option value="claude">Claude (Anthropic) - Legacy</f:option>
+        <f:option value="gemini">Gemini (Google)</f:option>
+        <f:option value="ollama">Ollama (Local)</f:option>
       </f:select>
     </f:entry>
     
