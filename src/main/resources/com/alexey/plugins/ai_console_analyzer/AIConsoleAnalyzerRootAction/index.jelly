@@ -13,48 +13,83 @@
       </j:if>
       
       <j:if test="${config != null}">
-      <form method="post" action="configure" name="config">
+      <f:form method="post" action="doConfigure" autocomplete="off">
         <f:section title="AI Console Analyzer Configuration">
           <f:entry title="Enable AI Analysis" description="Enable automatic analysis of build console logs using LLM">
             <f:checkbox name="enabled" checked="${config.enabled}" />
           </f:entry>
           
-          <f:entry title="Provider" description="Select LLM provider (openai, claude, gemini)">
-            <f:select name="provider" value="${config.provider}">
-              <j:if test="${config.provider == 'openai'}">
-                <f:option value="openai" selected="true">OpenAI</f:option>
-              </j:if>
-              <j:if test="${config.provider != 'openai'}">
-                <f:option value="openai">OpenAI</f:option>
-              </j:if>
-              <j:if test="${config.provider == 'claude'}">
-                <f:option value="claude" selected="true">Claude (Anthropic)</f:option>
-              </j:if>
-              <j:if test="${config.provider != 'claude'}">
-                <f:option value="claude">Claude (Anthropic)</f:option>
-              </j:if>
-              <j:if test="${config.provider == 'gemini'}">
-                <f:option value="gemini" selected="true">Gemini (Google)</f:option>
-              </j:if>
-              <j:if test="${config.provider != 'gemini'}">
-                <f:option value="gemini">Gemini (Google)</f:option>
-              </j:if>
-            </f:select>
-          </f:entry>
-          
-          <f:entry title="API Key" description="API key for the selected provider">
-            <f:password name="apiKey" value="${config.apiKey}" />
-            <div style="margin-top: 5px; font-size: 11px; color: #666;">
-              <ul>
-                <li><strong>OpenAI:</strong> Get your API key from <a href="https://platform.openai.com/api-keys" target="_blank">https://platform.openai.com/api-keys</a></li>
-                <li><strong>Claude:</strong> Get your API key from <a href="https://console.anthropic.com/" target="_blank">https://console.anthropic.com/</a></li>
-                <li><strong>Gemini:</strong> Get your API key from <a href="https://makersuite.google.com/app/apikey" target="_blank">https://makersuite.google.com/app/apikey</a></li>
-              </ul>
+          <f:entry title="Provider" description="Select LLM provider">
+            <div>
+              <select name="provider" id="provider-select" class="jenkins-select__input select" onchange="updateProviderUI()">
+                <j:choose>
+                  <j:when test="${config.provider == null || config.provider == '' || config.provider == 'openai'}">
+                    <option value="openai" selected="selected">OpenAI</option>
+                  </j:when>
+                  <j:otherwise>
+                    <option value="openai">OpenAI</option>
+                  </j:otherwise>
+                </j:choose>
+                <j:choose>
+                  <j:when test="${config.provider == 'claude'}">
+                    <option value="claude" selected="selected">Claude (Anthropic)</option>
+                  </j:when>
+                  <j:otherwise>
+                    <option value="claude">Claude (Anthropic)</option>
+                  </j:otherwise>
+                </j:choose>
+                <j:choose>
+                  <j:when test="${config.provider == 'anthropic'}">
+                    <option value="anthropic" selected="selected">Anthropic (Claude)</option>
+                  </j:when>
+                  <j:otherwise>
+                    <option value="anthropic">Anthropic (Claude)</option>
+                  </j:otherwise>
+                </j:choose>
+                <j:choose>
+                  <j:when test="${config.provider == 'gemini'}">
+                    <option value="gemini" selected="selected">Gemini (Google)</option>
+                  </j:when>
+                  <j:otherwise>
+                    <option value="gemini">Gemini (Google)</option>
+                  </j:otherwise>
+                </j:choose>
+                <j:choose>
+                  <j:when test="${config.provider == 'ollama'}">
+                    <option value="ollama" selected="selected">Ollama (Local)</option>
+                  </j:when>
+                  <j:otherwise>
+                    <option value="ollama">Ollama (Local)</option>
+                  </j:otherwise>
+                </j:choose>
+              </select>
+              
+              <div id="ollama-settings" style="margin-top: 10px; display: none;">
+                <label style="font-weight: 600; display: block; margin-bottom: 4px;">Ollama Server URL</label>
+                <input type="text" class="jenkins-input" name="ollamaUrl" id="ollama-url-input" value="${config.ollamaUrl}" placeholder="http://localhost:11434" />
+                <div style="margin-top: 4px; font-size: 11px; color: #666;">Default: <code>http://localhost:11434</code></div>
+              </div>
             </div>
           </f:entry>
           
-          <f:entry title="Model" description="Model name (leave empty for default: gpt-4o-mini, claude-3-sonnet-20240229, gemini-pro)">
-            <f:textbox name="model" value="${config.model}" />
+          <f:entry title="Model" description="Select model for the chosen provider" id="model-entry">
+            <select name="model" id="model-select" class="setting-input" style="width: 100%; max-width: 400px;">
+              <!-- Models will be populated by JavaScript -->
+            </select>
+          </f:entry>
+          
+          <f:entry title="API Key" description="API key for the selected provider" id="api-key-entry">
+            <f:password name="apiKey" value="${config.apiKey}" id="api-key-input" />
+            <div id="api-key-help" style="margin-top: 5px; font-size: 11px; color: #666;">
+              <!-- Help text will be populated by JavaScript -->
+            </div>
+          </f:entry>
+          
+          <f:entry title="Ollama Server URL" description="Ollama server URL (only for Ollama provider)" id="ollama-url-entry" style="display: none;">
+            <f:textbox name="ollamaUrl" value="${config.ollamaUrl}" id="ollama-url-input" default="http://localhost:11434" />
+            <div style="margin-top: 5px; font-size: 11px; color: #666;">
+              Default: <code>http://localhost:11434</code>
+            </div>
           </f:entry>
           
           <f:entry title="Note">
@@ -72,9 +107,8 @@
         
         <f:bottomButtonBar>
           <f:submit value="Save" />
-          <f:apply />
         </f:bottomButtonBar>
-      </form>
+      </f:form>
       </j:if>
       
       <hr/>
@@ -82,6 +116,111 @@
         <a href="${rootURL}/">Back to Dashboard</a> | 
         <a href="${rootURL}/manage/configure">Configure System</a>
       </p>
+      
+      <script>
+        // Models for each provider (Updated 2025)
+        const models = {
+          openai: [
+            {value: 'gpt-4o', label: 'GPT-4o (Latest &amp; Recommended)'},
+            {value: 'gpt-4o-mini', label: 'GPT-4o Mini (Fast &amp; Cost-effective)'},
+            {value: 'gpt-4-turbo', label: 'GPT-4 Turbo'},
+            {value: 'gpt-4', label: 'GPT-4'},
+            {value: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo'}
+          ],
+          claude: [
+            {value: 'claude-3-5-sonnet-20241022', label: 'Claude 3.5 Sonnet (Latest - Recommended)'},
+            {value: 'claude-3-opus-20240229', label: 'Claude 3 Opus (Most Capable)'},
+            {value: 'claude-3-sonnet-20240229', label: 'Claude 3 Sonnet'},
+            {value: 'claude-3-haiku-20240307', label: 'Claude 3 Haiku (Fastest)'}
+          ],
+          anthropic: [
+            {value: 'claude-3-5-sonnet-20241022', label: 'Claude 3.5 Sonnet (Latest - Recommended)'},
+            {value: 'claude-3-opus-20240229', label: 'Claude 3 Opus (Most Capable)'},
+            {value: 'claude-3-sonnet-20240229', label: 'Claude 3 Sonnet'},
+            {value: 'claude-3-haiku-20240307', label: 'Claude 3 Haiku (Fastest)'}
+          ],
+          gemini: [
+            {value: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro (Latest - Recommended)'},
+            {value: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash (Fast)'},
+            {value: 'gemini-pro', label: 'Gemini Pro (Legacy)'}
+          ],
+          ollama: [
+            {value: 'llama3.1', label: 'Llama 3.1 (8B, 70B, 405B) - Recommended'},
+            {value: 'llama3.2', label: 'Llama 3.2 (1B, 3B)'},
+            {value: 'llama3', label: 'Llama 3 (8B, 70B)'},
+            {value: 'llama2', label: 'Llama 2 (7B, 13B, 70B)'},
+            {value: 'qwen3', label: 'Qwen3 (0.6B-235B)'},
+            {value: 'qwen2.5', label: 'Qwen 2.5 (0.5B-72B)'},
+            {value: 'deepseek-r1', label: 'DeepSeek R1 (1.5B-671B) - Reasoning'},
+            {value: 'deepseek-v3.1', label: 'DeepSeek V3.1 (671B)'},
+            {value: 'mistral', label: 'Mistral (7B)'},
+            {value: 'gemma3', label: 'Gemma3 (270M-27B)'},
+            {value: 'phi3', label: 'Phi-3 (3.8B, 14B)'},
+            {value: 'codellama', label: 'CodeLlama (7B, 13B, 34B, 70B)'},
+            {value: 'mistral-nemo', label: 'Mistral Nemo (12B)'},
+            {value: 'dolphin3', label: 'Dolphin 3.0 (8B)'}
+          ]
+        };
+        
+        const apiKeyHelpText = {
+          openai: 'Get your API key from <a href="https://platform.openai.com/api-keys" target="_blank">https://platform.openai.com/api-keys</a>',
+          claude: 'Get your API key from <a href="https://console.anthropic.com/" target="_blank">https://console.anthropic.com/</a>',
+          anthropic: 'Get your API key from <a href="https://console.anthropic.com/" target="_blank">https://console.anthropic.com/</a>',
+          gemini: 'Get your API key from <a href="https://makersuite.google.com/app/apikey" target="_blank">https://makersuite.google.com/app/apikey</a>',
+          ollama: '<strong>No API key required</strong> - Ollama runs locally. Configure server URL below.'
+        };
+        
+        function updateProviderUI() {
+          const providerSelect = document.getElementById('provider-select');
+          const modelSelect = document.getElementById('model-select');
+          const apiKeyEntry = document.getElementById('api-key-entry');
+          const apiKeyInput = document.getElementById('api-key-input');
+          const apiKeyHelpDiv = document.getElementById('api-key-help');
+          const ollamaSettings = document.getElementById('ollama-settings');
+          
+          const provider = providerSelect.value;
+          
+          // Update models
+          modelSelect.innerHTML = '';
+          const providerModels = models[provider] || [];
+          providerModels.forEach(function(model) {
+            const option = document.createElement('option');
+            option.value = model.value;
+            option.textContent = model.label;
+            modelSelect.appendChild(option);
+          });
+          
+          // Set current model if exists
+          const currentModel = '${config.model}';
+          if (currentModel) {
+            modelSelect.value = currentModel;
+          } else if (providerModels.length > 0) {
+            modelSelect.value = providerModels[0].value;
+          }
+          
+          // Update API key field visibility
+          if (provider === 'ollama') {
+            apiKeyEntry.style.display = 'none';
+            apiKeyInput.value = '';
+            if (ollamaSettings) {
+              ollamaSettings.style.display = 'block';
+            }
+          } else {
+            apiKeyEntry.style.display = 'block';
+            if (ollamaSettings) {
+              ollamaSettings.style.display = 'none';
+            }
+          }
+          
+          // Update help text
+          apiKeyHelpDiv.innerHTML = apiKeyHelpText[provider] || '';
+        }
+        
+        // Initialize on page load
+        (function() {
+          updateProviderUI();
+        })();
+      </script>
     </l:main-panel>
   </l:layout>
 </j:jelly>

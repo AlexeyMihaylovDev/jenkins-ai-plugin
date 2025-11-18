@@ -15,6 +15,7 @@ public class AIConsoleAnalyzerConfiguration extends GlobalConfiguration {
     private String provider = "openai";
     private String apiKey = "";
     private String model = "";
+    private String ollamaUrl = "http://localhost:11434";
 
     public AIConsoleAnalyzerConfiguration() {
         load();
@@ -64,6 +65,17 @@ public class AIConsoleAnalyzerConfiguration extends GlobalConfiguration {
         this.model = model;
     }
 
+    public String getOllamaUrl() {
+        if (ollamaUrl == null || ollamaUrl.isEmpty()) {
+            return "http://localhost:11434";
+        }
+        return ollamaUrl;
+    }
+
+    public void setOllamaUrl(String ollamaUrl) {
+        this.ollamaUrl = ollamaUrl;
+    }
+
     private String getDefaultModel(String provider) {
         if (provider == null) {
             return "gpt-4o-mini";
@@ -76,7 +88,7 @@ public class AIConsoleAnalyzerConfiguration extends GlobalConfiguration {
         } else if ("gemini".equals(providerLower)) {
             return "gemini-pro";
         } else if ("ollama".equals(providerLower)) {
-            return "llama2";
+            return "llama3.1";
         } else {
             return "gpt-4o-mini";
         }
@@ -89,6 +101,7 @@ public class AIConsoleAnalyzerConfiguration extends GlobalConfiguration {
             provider = json.optString("provider", "openai");
             apiKey = json.optString("apiKey", "");
             model = json.optString("model", "");
+            ollamaUrl = json.optString("ollamaUrl", "http://localhost:11434");
 
             save();
             return true;

@@ -89,7 +89,8 @@ public class AIConsoleAnalysisAction implements Action {
             }
 
             // Запускаем анализ
-            LLMClient client = new LLMClient(provider, apiKey, model);
+            String ollamaUrl = config.getOllamaUrl();
+            LLMClient client = new LLMClient(provider, apiKey, model, ollamaUrl);
             String result = client.analyze(consoleOutput);
 
             // Сохраняем результат
@@ -159,7 +160,8 @@ public class AIConsoleAnalysisAction implements Action {
             }
 
             // Запускаем анализ
-            LLMClient client = new LLMClient(provider, apiKey, model);
+            String ollamaUrl = config.getOllamaUrl();
+            LLMClient client = new LLMClient(provider, apiKey, model, ollamaUrl);
             String result = client.analyze(consoleOutput);
 
             // Сохраняем результат

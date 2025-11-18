@@ -62,7 +62,8 @@ public class AIConsoleAnalyzer extends RunListener<Run<?,?>> {
             listener.getLogger().println("[AI Console Analyzer] Sending log to " + provider + " (" + model + ")...");
 
             // Создаем клиент и отправляем запрос
-            LLMClient client = new LLMClient(provider, apiKey, model);
+            String ollamaUrl = config.getOllamaUrl();
+            LLMClient client = new LLMClient(provider, apiKey, model, ollamaUrl);
             String result = client.analyze(consoleOutput);
 
             // Сохраняем результат в файл

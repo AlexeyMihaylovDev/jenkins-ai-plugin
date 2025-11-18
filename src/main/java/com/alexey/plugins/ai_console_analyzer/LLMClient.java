@@ -15,12 +15,18 @@ public class LLMClient {
     private final String provider;
     private final String apiKey;
     private final String model;
+    private final String ollamaUrl;
     private static final int MAX_LOG_LENGTH = 6000;
 
     public LLMClient(String provider, String apiKey, String model) {
+        this(provider, apiKey, model, "http://localhost:11434");
+    }
+
+    public LLMClient(String provider, String apiKey, String model, String ollamaUrl) {
         this.provider = provider != null ? provider.toLowerCase() : "openai";
         this.apiKey = apiKey;
         this.model = model != null ? model : getDefaultModel(this.provider);
+        this.ollamaUrl = ollamaUrl != null && !ollamaUrl.isEmpty() ? ollamaUrl : "http://localhost:11434";
     }
 
     public String analyze(String consoleOutput) throws IOException {
@@ -76,8 +82,6 @@ public class LLMClient {
         } else if ("gemini".equals(provider)) {
             return "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
         } else if ("ollama".equals(provider)) {
-            // Ollama обычно работает локально, но можно указать свой URL
-            String ollamaUrl = System.getProperty("ollama.url", "http://localhost:11434");
             return ollamaUrl + "/api/generate";
         } else {
             throw new IllegalArgumentException("Unsupported provider: " + provider);
@@ -92,7 +96,7 @@ public class LLMClient {
         } else if ("gemini".equals(provider)) {
             return "gemini-pro";
         } else if ("ollama".equals(provider)) {
-            return "llama2";
+            return "llama3.1";
         } else {
             return "gpt-4o-mini";
         }
